@@ -8,60 +8,72 @@ import net.minecraft.text.Text;
 
 public class ChunkHelperScreen extends Screen {
 
-    private TextFieldWidget prefixField, counterField, teamField;
+    private TextFieldWidget prefixField, counterField, teamField, ownerField;
 
     public ChunkHelperScreen() {
-        super(Text.literal("Настройки автопривата"));
-    }
-
-    private Text methodLabel() {
-        return Text.literal("Точки: " + (ChunkHelperClient.useCoords ? "по координатам" : "от позиции игрока"));
+        super(Text.literal("ChunkHelper"));
     }
 
     private Text label() {
         return Text.literal("Автоприват: " + (ChunkHelperClient.enabled ? "Да" : "Нет"));
     }
 
+    private Text methodLabel() {
+        return Text.literal("Точки: " + (ChunkHelperClient.useCoords ? "координаты" : "от игрока"));
+    }
+
     @Override
     protected void init() {
         int cx = width / 2;
-        int y = height / 2 - 70;
+        int left = cx - 150;
+        int y = height / 2 - 62;
 
+        // ряд 1: два переключателя рядом
         addDrawableChild(ButtonWidget.builder(label(), b -> {
             applyFields();
             ChunkHelperClient.enabled = !ChunkHelperClient.enabled;
             b.setMessage(label());
-        }).dimensions(cx - 100, y, 200, 20).build());
-
-        prefixField = new TextFieldWidget(textRenderer, cx - 100, y + 40, 97, 20, Text.literal("Название"));
-        prefixField.setText(ChunkHelperClient.prefix);
-        addDrawableChild(prefixField);
-
-        counterField = new TextFieldWidget(textRenderer, cx + 3, y + 40, 97, 20, Text.literal("Номер"));
-        counterField.setText("" + ChunkHelperClient.counter);
-        addDrawableChild(counterField);
-
-        teamField = new TextFieldWidget(textRenderer, cx - 100, y + 74, 200, 20, Text.literal("Тиммейты"));
-        teamField.setMaxLength(200);
-        teamField.setText(ChunkHelperClient.teammates);
-        addDrawableChild(teamField);
+        }).dimensions(left, y, 147, 20).build());
 
         addDrawableChild(ButtonWidget.builder(methodLabel(), b -> {
             ChunkHelperClient.useCoords = !ChunkHelperClient.useCoords;
             ChunkHelperClient.save();
             b.setMessage(methodLabel());
-        }).dimensions(cx - 100, y + 100, 200, 20).build());
+        }).dimensions(cx + 3, y, 147, 20).build());
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("Заприватить этот чанк"), b -> {
+        // ряд 2: название и номер
+        prefixField = new TextFieldWidget(textRenderer, left + 62, y + 24, 88, 18, Text.literal("Название"));
+        prefixField.setText(ChunkHelperClient.prefix);
+        addDrawableChild(prefixField);
+
+        counterField = new TextFieldWidget(textRenderer, cx + 20, y + 24, 130, 18, Text.literal("Номер"));
+        counterField.setText("" + ChunkHelperClient.counter);
+        addDrawableChild(counterField);
+
+        // ряд 3: мемберы (rg addmember)
+        teamField = new TextFieldWidget(textRenderer, left + 62, y + 46, 238, 18, Text.literal("Мемберы"));
+        teamField.setMaxLength(200);
+        teamField.setText(ChunkHelperClient.teammates);
+        addDrawableChild(teamField);
+
+        // ряд 4: овнеры (rg addowner)
+        ownerField = new TextFieldWidget(textRenderer, left + 62, y + 68, 238, 18, Text.literal("Овнеры"));
+        ownerField.setMaxLength(200);
+        ownerField.setText(ChunkHelperClient.owners);
+        addDrawableChild(ownerField);
+
+        // ряд 5: действия
+        addDrawableChild(ButtonWidget.builder(Text.literal("Заприватить чанк"), b -> {
             applyFields();
             ChunkHelperClient.claimNow();
-        }).dimensions(cx - 100, y + 126, 200, 20).build());
+        }).dimensions(left, y + 94, 147, 20).build());
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("Сбросить память чанков"), b ->
-                ChunkHelperClient.clearDone()).dimensions(cx - 100, y + 152, 200, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Сбросить память"), b ->
+                ChunkHelperClient.clearDone()).dimensions(cx + 3, y + 94, 147, 20).build());
 
+        // ряд 6: готово
         addDrawableChild(ButtonWidget.builder(Text.literal("Готово"), b -> close())
-                .dimensions(cx - 100, y + 184, 200, 20).build());
+                .dimensions(left, y + 120, 300, 20).build());
     }
 
     private void applyFields() {
@@ -70,6 +82,7 @@ public class ChunkHelperScreen extends Screen {
         try { ChunkHelperClient.counter = Integer.parseInt(counterField.getText().trim()); }
         catch (NumberFormatException ignored) {}
         ChunkHelperClient.teammates = teamField.getText().trim();
+        ChunkHelperClient.owners = ownerField.getText().trim();
         ChunkHelperClient.save();
     }
 
@@ -82,11 +95,12 @@ public class ChunkHelperScreen extends Screen {
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         super.render(ctx, mouseX, mouseY, delta);
-        int cx = width / 2, y = height / 2 - 70;
-        ctx.drawCenteredTextWithShadow(textRenderer, title, cx, y - 22, 0xFFFFFFFF);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Название"), cx - 100, y + 30, 0xFFAAAAAA);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("След. номер"), cx + 3, y + 30, 0xFFAAAAAA);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Тиммейты (ники через запятую)"), cx - 100, y + 63, 0xFFAAAAAA);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Бинд: F10"), 6, height - 14, 0xFFAAAAAA);
+        int cx = width / 2, left = cx - 150, y = height / 2 - 62;
+        ctx.drawCenteredTextWithShadow(textRenderer, title, cx, y - 16, 0xFFFFFFFF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Название:"), left, y + 29, 0xFFAAAAAA);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("№"), cx + 8, y + 29, 0xFFAAAAAA);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Мемберы:"), left, y + 51, 0xFFAAAAAA);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Овнеры:"), left, y + 73, 0xFFAAAAAA);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("F10 панель, ] вкл/выкл"), 6, height - 14, 0xFFAAAAAA);
     }
 }
