@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "chunkhelper",
+  "version": "1.0.0",
+  "name": "ChunkHelper",
+  "description": "Автоматический приват чанков через WorldEdit/WorldGuard.",
+  "authors": ["твой ник"],
+  "environment": "client",
+  "entrypoints": { "client": ["com.chunkhelper.ChunkHelperClient"] },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
