@@ -102,6 +102,6 @@ public class ChunkHelperScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, Text.literal("Мемберы:"), left, y + 51, 0xFFAAAAAA);
         ctx.drawTextWithShadow(textRenderer, Text.literal("Овнеры:"), left, y + 73, 0xFFAAAAAA);
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(ChunkHelperClient.statusCurrent()), cx, y + 146, 0xFFFFFFAA);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Бинд: 9 + L"), 6, height - 14, 0xFFAAAAAA);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Бинд: - + ="), 6, height - 14, 0xFFAAAAAA);
     }
 }

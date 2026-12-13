@@ -10,14 +10,13 @@ import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.advancement.AdvancementsScreen;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 public class ChunkHelperClient implements ClientModInitializer {
 
-    // ---- настройки (панель F10) ----
+    // ---- настройки ----
     public static boolean enabled = false;          // по умолчанию выключен
     public static String prefix = "wws";
     public static int counter = 1;
@@ -86,15 +85,13 @@ public class ChunkHelperClient implements ClientModInitializer {
         spam = Math.max(0, spam - 0.9f);
         if (mc.player == null || mc.world == null) return;
 
-        // Панель: одновременно 9 + L (зашито в коде, в настройках управления этого нет).
-        // Ванильная L открывает достижения, поэтому в этом случае подменяем их нашей панелью.
+        // Панель открывается сочетанием - и = (две клавиши рядом с Backspace), нажатыми одновременно.
+        // Зашито в коде, в настройках управления этого нет.
         long w = mc.getWindow().getHandle();
-        boolean combo = GLFW.glfwGetKey(w, GLFW.GLFW_KEY_9) == GLFW.GLFW_PRESS
-                && GLFW.glfwGetKey(w, GLFW.GLFW_KEY_L) == GLFW.GLFW_PRESS;
-        if (combo && !comboWas) {
-            if (mc.currentScreen == null || mc.currentScreen instanceof AdvancementsScreen) {
-                mc.setScreen(new ChunkHelperScreen());
-            }
+        boolean combo = GLFW.glfwGetKey(w, GLFW.GLFW_KEY_MINUS) == GLFW.GLFW_PRESS
+                && GLFW.glfwGetKey(w, GLFW.GLFW_KEY_EQUAL) == GLFW.GLFW_PRESS;
+        if (combo && !comboWas && mc.currentScreen == null) {
+            mc.setScreen(new ChunkHelperScreen());
         }
         comboWas = combo;
 
