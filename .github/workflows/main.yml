@@ -12,7 +12,8 @@ jobs:
           java-version: 25
           distribution: temurin
       - run: chmod +x gradlew && ./gradlew build
+        working-directory: ChunkHelperProject
       - uses: actions/upload-artifact@v4
         with:
           name: chunkhelper
-          path: build/libs/*.jar
+          path: ChunkHelperProject/build/libs/*.jar
